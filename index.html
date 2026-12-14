@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Master's university comparison</title>
+<meta name="claude:search" content="A planner for starting a computer science master's in autumn 2029 in Czechia, Austria or Germany. Each university has a profile with entry checklist, yearly money needed, expected application window, city life, jobs and problems.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+/* layout: overview list, then a full profile per university (hash routed) */
+:root{color-scheme:light;--bg:#eef1f5;--panel:#fff;--ink:#14213d;--muted:#57617a;--line:#d5dbe6;--accent:#0b6e75;--window:#e8a317;--good:#17704a;--mid:#8a5a00;--hard:#a8322b;--display:"Bricolage Grotesque",system-ui,sans-serif;--body:"Source Sans 3",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1626;--panel:#172036;--ink:#e8ecf5;--muted:#a5afc6;--line:#2b3654;--accent:#5cc7cc;--window:#f0b640;--good:#6fd3a2;--mid:#f0b640;--hard:#ff9189}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1626;--panel:#172036;--ink:#e8ecf5;--muted:#a5afc6;--line:#2b3654;--accent:#5cc7cc;--window:#f0b640;--good:#6fd3a2;--mid:#f0b640;--hard:#ff9189}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body)}
+main{max-width:980px;margin:0 auto;padding:28px 16px 56px}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,42px)}
+h2{font-size:22px;margin:34px 0 12px}
+h3{font-size:18px;margin-bottom:8px}
+p{margin:0 0 10px}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.muted{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.chips button{font:600 15px var(--body);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.list{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.3fr);gap:14px;text-decoration:none;color:var(--ink)}
+.item:hover{border-color:var(--accent)}
+.item strong{font:600 19px/1.25 var(--display);display:block}
+.item b{font-size:20px;font-variant-numeric:tabular-nums;display:block}
+.small{font-size:14px;color:var(--muted);display:block}
+.Good{color:var(--good)}.Possible{color:var(--mid)}.Hard{color:var(--hard)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px}
+.cols ul{margin:0;padding-left:18px}
+.cols li{margin-bottom:6px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:18px}
+.figs b{display:block;font:700 26px var(--display);font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse}
+td{padding:9px 8px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;font-size:13px;font-weight:600;border:1px solid currentColor;border-radius:999px;padding:1px 10px;white-space:nowrap}
+.meets{color:var(--good)}.check{color:var(--mid)}.todo{color:var(--hard)}
+.back{display:inline-block;margin-bottom:16px}
+nav{position:sticky;top:env(safe-area-inset-top,0);background:var(--bg);border-bottom:1px solid var(--line);z-index:1}
+nav div{max-width:980px;margin:0 auto;padding:0 16px;display:flex;gap:22px;overflow-x:auto}
+nav a{padding:12px 0;font-weight:600;color:var(--muted);text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent}
+nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+.ticks label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.ticks label:last-child{border-bottom:0}
+.ticks input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--accent);flex:none}
+.ticks input:checked+span{text-decoration:line-through;color:var(--muted)}
+progress{width:100%;height:10px;accent-color:var(--accent)}
+@media (max-width:640px){.item{grid-template-columns:1fr 1fr}.item>span:first-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<nav aria-label="Sections"><div><a href="#home">Universities</a><a href="#move">Visa and arrival</a><a href="#checklist">Checklist</a></div></nav>
+<main id="app"></main>
+<script>
+const CITY={
+Brno:{c:"Czechia",live:[560,880],typ:720,checked:1,about:"Czechia's second city, about 400,000 people, with a very large student population.",transport:"Dense trams and buses; most daily trips are under 30 minutes.",safety:"Generally considered safe. Normal care at night around the main station.",english:"English works at university and in IT firms; daily life is easier with basic Czech.",like:"Compact, lively student scene, Vienna about 1.5–2 hours away.",bad:"Mid-sized; rents have risen.",jobs:"A strong IT and security cluster: Red Hat, IBM and many software firms."},
+Prague:{c:"Czechia",live:[750,1150],typ:950,checked:1,about:"Capital, about 1.3 million people.",transport:"Excellent metro, trams and buses.",safety:"Generally considered safe; watch for pickpockets in the centre.",english:"The easiest Czech city for English.",like:"Big, international, beautiful, many events.",bad:"Most expensive Czech city; housing competition.",jobs:"The widest IT market in Czechia: Microsoft, Oracle, Gen Digital."},
+Ostrava:{c:"Czechia",live:[500,800],typ:650,checked:0,about:"Industrial city in the east, about 280,000 people.",transport:"Good trams and buses.",safety:"Generally fine; some districts are rougher.",english:"Less English than Prague or Brno.",like:"Cheap, with a growing tech scene and nearby mountains.",bad:"Less attractive and less international.",jobs:"Smaller market; some software and supercomputing work."},
+Vienna:{c:"Austria",live:[750,1500],typ:1100,checked:1,about:"Capital, about 2 million people.",transport:"Excellent metro, trams and buses with cheap annual tickets.",safety:"Regularly ranked among the safest and most liveable large cities.",english:"Widely spoken at university; German matters for daily life and many jobs.",like:"Parks, culture, clean, central in Europe.",bad:"Rooms are competitive; social life can feel reserved.",jobs:"Large market: Siemens, Bitpanda, research labs."},
+Linz:{c:"Austria",live:[800,1150],typ:975,checked:0,about:"Upper Austria's capital, about 210,000 people.",transport:"Good trams; the university is outside the centre.",safety:"Generally considered safe.",english:"German is important outside university.",like:"Calm, green, industry-linked.",bad:"Quiet and fairly small.",jobs:"Industrial software; Dynatrace was founded here."},
+Innsbruck:{c:"Austria",live:[850,1300],typ:1075,checked:0,about:"Alpine city, about 130,000 people.",transport:"Small, walkable, good buses and trams.",safety:"Generally considered very safe.",english:"German is important outside university.",like:"Mountains on your doorstep, many students.",bad:"High rent for its size; small job market.",jobs:"Limited local IT market; you may need to move after graduating."},
+Siegen:{c:"Germany",live:[750,1050],typ:900,checked:0,about:"Small hilly town, about 100,000 people.",transport:"Buses; semester ticket included in the fee.",safety:"Quiet town, generally calm.",english:"German is needed for daily life.",like:"Cheaper and quieter than big German cities.",bad:"Small, little to do.",jobs:"Few local IT jobs; larger cities needed for work."},
+Paderborn:{c:"Germany",live:[800,1100],typ:950,checked:0,about:"University town, about 155,000 people.",transport:"Buses; semester ticket included.",safety:"Quiet town, generally calm.",english:"German is needed for daily life.",like:"Strong computer science presence for a small town.",bad:"Small and quiet.",jobs:"Some software firms; wider market in bigger cities."}};
+const STAY={
+Czechia:{funds:"About €4,600 (check officially)",after:"9 months to look for work (check officially)",pr:"Permanent residence after about 5 years, with a basic Czech exam.",work:"About 20 hours a week while studying. Czech university graduates generally need no work permit."},
+Austria:{funds:"About €8,670 a year up to age 24; €15,700 from 24",after:"12 months to look for work, then the graduate Red-White-Red card with a qualifying job",pr:"Permanent residence after about 5 years; German is required.",work:"About 20 hours a week; the employer needs a permit for you."},
+Germany:{funds:"€11,904 in a blocked account (check officially)",after:"About 18 months to look for work (check officially)",pr:"Settlement possible after about 2 years of skilled work with B1 German.",work:"140 full days a year."}};
+const M="meets",C="check",T="todo";
+// window: expected for autumn 2029, based on the latest published rules
+const U=[
+{id:"brno",n:"Brno University of Technology",p:"IT and Artificial Intelligence",city:"Brno",t:3000,g:"now",win:"Nov 2028 – 31 Mar 2029",conf:"One year published (2027)",dorm:"About €120 a month; the university says foreign graduate students can be accommodated.",docs:["CV","List of IT courses with marks","Presentation video","Your best IT project","Application fee €28"],req:[["Completed bachelor's degree",""],["Grade average","No minimum found."],["English","No certificate requirement found; confirm."],["IT project","Your best IT project."]],pro:["Lowest total cost on this list","Strong AI and IT faculty","Cheap official dorm"],con:["Brno is mid-sized","An online interview of up to 2 hours is possible","Most paperwork of the three countries (degree recognition)"],url:"https://www.fit.vut.cz/applicants/degree-programme-en"},
+{id:"czu",n:"Czech University of Life Sciences",p:"Informatics",city:"Prague",t:3200,g:"now",win:"15 Sep 2028 – 31 Mar 2029",conf:"One year published (2027)",dorm:"Price not found on the programme page.",docs:["Bachelor's diploma","Online IT entrance test in English"],req:[["Completed bachelor's degree",""],["Grade average","No minimum found."],["Entrance test","Online test in information technologies."]],pro:["Prague at a moderate fee","Simple requirements"],con:["Not a specialist computer science school","Weaker name with employers than Brno or Vienna"],url:"https://study.czu.cz/programmes/informatics-2/"},
+{id:"vsb",n:"VŠB Technical University of Ostrava",p:"Computer Science",city:"Ostrava",t:4000,g:"now",win:"Oct 2028 – 31 Jan 2029",conf:"One year published (2027)",dorm:"On-campus housing exists; price not found.",docs:["Diploma and transcript","Degree recognition (nostrification)","Entrance tests in February"],req:[["Completed bachelor's degree",""],["Grade average","No minimum found."],["Entrance tests","Confirm which tests apply."]],pro:["Cheap city","Has an AI specialisation"],con:["Earliest deadline on this list","Less international city"],url:"https://www.vsb.cz/en/study/admissions/application-dates/"},
+{id:"masaryk",n:"Masaryk University",p:"AI and Data Processing",city:"Brno",t:4500,g:"test",win:"15 Dec 2028 – 15 Apr 2029",conf:"Closing date moved between years (15 or 30 April); use 15 April",dorm:"Price not found.",docs:["CV and motivation letter","Essay and own academic work","CS and maths course list","Two references, one academic","B2 certificate","Fee 900 CZK"],req:[["Completed bachelor's degree",""],["English B2",""],["Entrance exam or waiver","Computer science and maths."],["Course list","Hours and ECTS per course."]],pro:["Focused on AI and data","Well-known university in Brno"],con:["Highest fee on this list","Exam can reject you","Two references needed"],url:"https://www.fi.muni.cz/admission/international/guide.html"},
+{id:"tuwien",n:"TU Wien",p:"Data Science",city:"Vienna",t:1453,g:"now",win:"16 Jan – 15 Jul 2029",conf:"Same dates in the 2026 and 2027 cycles",dorm:"Not found.",docs:["Legalised diploma and transcript","Course descriptions","B2 proof (IELTS 6.5)"],req:[["Recognised bachelor's","Checked through the anabin database."],["Algorithms, programming, databases, maths and statistics","Up to 30 ECTS of gaps allowed."],["English IELTS 6.5",""],["Grade average","No minimum found."]],pro:["Strongest name on this list","Very low tuition","Vienna"],con:["Demanding studies","High living cost and €8,670+ to show","Apply early in the window: processing and visa are slow"],url:"https://informatics.tuwien.ac.at/master/data-science/"},
+{id:"vienna",n:"University of Vienna",p:"Data Science or Computer Science",city:"Vienna",t:1453,g:"test",win:"1 Mar – about 6 Apr 2029",conf:"One year published (2027)",dorm:"Not found.",docs:["Motivation letter and CV","GRE score (Data Science)","Diploma and transcript"],req:[["Eligible bachelor's (computer science)",""],["English B2",""],["GRE 300+ or written test","Data Science: GRE. Computer Science: test on site in July."],["Selection","Meeting the rules does not guarantee a place."]],pro:["Low tuition","Vienna","Respected research university"],con:["Real competition","Computer Science test means travelling to Vienna","Late result leaves little time for the visa"],url:"https://studieren.univie.ac.at/en/find-your-degree-programme/masters-programmes/data-science-masters-programme"},
+{id:"jku",n:"JKU Linz",p:"Computer Science",city:"Linz",t:1453,g:"now",win:"6 Feb – 31 Mar 2029",conf:"Standing rule; JKU pages disagree, so confirm",dorm:"Not found.",docs:["Diploma, transcript with hours, curriculum","Passport","Apostille and certified translation may be needed"],req:[["Comparable computer science bachelor's","The curriculum is checked."],["English B2",""],["Grade average","No minimum found."]],pro:["Low tuition","Clear English programme","Calm city"],con:["Short application window","Apply 6 months ahead","Smaller city"],url:"https://www.jku.at/en/degree-programs/types-of-degree-programs/masters-degree-programs/ma-computer-science/"},
+{id:"innsbruck",n:"University of Innsbruck",p:"Computer Science",city:"Innsbruck",t:1453,g:"now",win:"1 Apr – 15 May 2029",conf:"Same dates in 2025 and 2026",dorm:"Not found.",docs:["Diploma and transcript","Language certificate not older than 2 years"],req:[["Relevant bachelor's","Computer science."],["English B2 (IELTS 5.5)",""],["Grade average","No minimum found."]],pro:["Simplest Austrian requirements","Mountains and safety"],con:["Late window leaves a tight visa timeline","Expensive for its size","Few jobs locally"],url:"https://www.uibk.ac.at/en/programmes/ma-computer-science/"},
+{id:"siegen",n:"University of Siegen",p:"Computer Science",city:"Siegen",t:0,fee:750,g:"test",win:"1 Jan – 30 Apr 2029",conf:"Standing rule every year",dorm:"University estimates about €360 a month for housing.",docs:["Transcript and degree","IELTS 6.5 or TOEFL 88"],req:[["Credits in maths, programming, theory, engineering, project","Compared with the credit list."],["English IELTS 6.5",""],["Entrance exam and interview","Core computer science."]],pro:["No tuition","Semester ticket included"],con:["Small town","€11,904 blocked account"],url:"https://www.uni-siegen.de/en/eti-international-masters-in-computer-science"},
+{id:"paderborn",n:"Paderborn University",p:"Computer Science",city:"Paderborn",t:0,fee:660,g:"test",win:"Until 31 May 2029",conf:"Standing rule every year",dorm:"Not found.",docs:["Apply through uni-assist","GRE (quant 157, writing 4.0) or dMAT 50%","IELTS 6.5 or TOEFL 80"],req:[["Credits: software 20, theory 20, engineering 15, maths 15",""],["GRE or dMAT","Not required if the grade is better than German 1.8."],["English IELTS 6.5",""]],pro:["No tuition","Good computer science department"],con:["Extra test","Small town"],url:"https://www.cs.uni-paderborn.de/en/studies/getting-started/information-for-international-students"}];
+const eur=n=>"€"+(Math.round(n/100)*100).toLocaleString("en-US");
+const year=u=>(u.fee??u.t)+12*CITY[u.city].typ;
+const country=u=>CITY[u.city].c;
+const app=document.getElementById("app");
+let filter="";
+const li=a=>"<ul>"+a.map(x=>`<li>${x}</li>`).join("")+"</ul>";
+function item(u){return `<a class="box item" href="#${u.id}">
+<span><strong>${u.n}</strong><span class="small">${u.p}, ${u.city}, ${country(u)}</span></span>
+<span><b>${eur(year(u))}</b><span class="small">needed per year</span></span>
+<span><b>${u.win}</b><span class="small">Expected application window</span></span></a>`}
+function home(){
+const show=U.filter(u=>!filter||country(u)===filter);
+const group=(g,title,note)=>{const l=show.filter(u=>u.g===g);return l.length?`<h2>${title}</h2><p class="muted">${note}</p><div class="list">${l.map(item).join("")}</div>`:""};
+app.innerHTML=`<h1>Computer science master's, autumn 2029</h1>
+<p class="muted">English-taught programmes in Czechia, Austria and Germany with tuition up to €4,500. Admission depends on each university's check of your courses.</p>
+<div class="chips" role="group" aria-label="Country">${["","Czechia","Austria","Germany"].map(c=>`<button type="button" data-c="${c}" aria-pressed="${filter===c}">${c||"All countries"}</button>`).join("")}</div>
+${group("now","Apply with a bachelor's degree","No extra admission exam found, apart from a short online test where noted.")}
+${group("test","Possible after an exam or test","You need to pass something extra first.")}
+<p class="muted" style="margin-top:20px">"Needed per year" is tuition or semester fees plus typical living costs. Living costs are estimates. City descriptions are general knowledge. University facts were read on official pages in December 2026. TU Graz and Klagenfurt are not listed because their rules could not be verified.</p>`;
+app.querySelectorAll("[data-c]").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.c;home()}));
+}
+function profile(u){
+const c=CITY[u.city],s=STAY[c.c];
+app.innerHTML=`<a class="back" href="#home">Back to all universities</a>
+<h1>${u.n}</h1><p class="muted">${u.p}, ${u.city}, ${c.c}</p>
+<div class="figs">
+<div class="box"><span class="small">Needed per year, typical</span><b>${eur(year(u))}</b><span class="small">about ${eur(year(u)/12)} a month</span></div>
+<div class="box"><span class="small">${u.t?"Tuition per year":"Semester fees per year"}</span><b>€${(u.fee??u.t).toLocaleString("en-US")}</b></div>
+</div>
+<div class="cols"><div class="box"><h3>Why choose it</h3>${li(u.pro)}</div><div class="box"><h3>Problems</h3>${li(u.con)}</div></div>
+<h2>Entry requirements</h2><div class="box"><table>${u.req.map(r=>`<tr><td>${r[0]}<span class="small">${r[1]}</span></td></tr>`).join("")}</table></div>
+<h2>Applying for autumn 2029</h2><div class="cols">
+<div class="box"><h3>${u.win}</h3><p class="muted">Expected, not yet published. ${u.conf}.</p><p><a href="${u.url}" target="_blank" rel="noopener">Open the official page</a></p></div>
+<div class="box"><h3>Prepare</h3>${li(u.docs)}</div></div>
+<h2>Money</h2><div class="box"><table>
+<tr><td>Living per month</td><td>€${c.live[0]}–${c.live[1].toLocaleString("en-US")} (${c.checked?"third-party figures":"rough estimate"})</td></tr>
+<tr><td>Dorm</td><td>${u.dorm}</td></tr>
+<tr><td>Money to show for the visa</td><td>${s.funds}. You then live on this money.</td></tr></table></div>
+<p style="margin-top:10px"><a href="#move-${c.c}">How to move to ${c.c}: visa, documents and first weeks</a></p>
+<h2>Living in ${u.city}</h2><div class="box"><table>
+<tr><td>City</td><td>${c.about}</td></tr><tr><td>Transport</td><td>${c.transport}</td></tr><tr><td>Safety</td><td>${c.safety}</td></tr><tr><td>Language</td><td>${c.english}</td></tr><tr><td>What you may like</td><td>${c.like}</td></tr><tr><td>What may bother you</td><td>${c.bad}</td></tr></table></div>
+<h2>Work and staying</h2><div class="box"><table>
+<tr><td>IT jobs</td><td>${c.jobs}</td></tr><tr><td>While studying</td><td>${s.work}</td></tr><tr><td>After graduating</td><td>${s.after}</td></tr><tr><td>Long term</td><td>${s.pr}</td></tr></table></div>`;
+}
+// read on official pages December 2026 unless marked "check"
+const MOVE={
+Czechia:{deadline:"Have your admission by early June 2029.",
+rows:[["What you apply for","A long-term study visa (type D), which becomes a residence permit."],["Where","In person at the Czech Embassy in Baku, by appointment. Interview and fingerprints."],["Processing","Legal limit 60 days."],["Fee","CZK 2,500, not refunded if refused."],["Money","Proof of funds for housing, or a scholarship. The exact amount was not found; check with the embassy."],["Insurance","Travel medical insurance, shown after approval, with a Czech translation."]],
+docs:["Passport and 2 photos","Application form","Acceptance letter (original)","Proof of accommodation","Proof of funds","Criminal record extract","Apostille on public documents","Official Czech translations"],
+warn:"Supporting documents must be no older than 180 days. Do not collect them too early.",
+arrive:["The visa is single entry and lasts 60 days","Visit the Ministry of the Interior branch for your address to get the residence card","Register your address within 3 working days if your housing does not do it (check)"],
+src:[["Czech study visa rules","https://mzv.gov.cz/jnp/en/information_for_aliens/long_stay_visa/study_long_term.html"],["Czech Embassy Baku","https://mzv.gov.cz/baku/en/visa_and_consular_information/visas/index.html"]]},
+Austria:{deadline:"Apply for the permit by the start of June 2029, so have your admission before that.",
+rows:[["What you apply for","A residence permit for students, because the study is longer than 6 months."],["Where","Austrian Embassy in Baku, by appointment."],["When","At least 4 months before you plan to travel."],["Processing and fee","Not found on the embassy pages; ask the embassy."],["Money","€722.58 a month up to age 24, €1,308.39 from 24, shown for a year. Rent above €386.43 is added."],["Insurance","Health insurance is required (check the exact permit rule)."]],
+docs:["Passport","Application form and photo","Acceptance letter","Proof of accommodation","Proof of funds","Health insurance","Apostille from the Azerbaijani Ministry of Foreign Affairs","German or certified translations (check)"],
+warn:"Late application windows (Innsbruck, Vienna, late TU Wien applications) may not leave 4 months. Apply as early as each window allows.",
+arrive:["Register your address within 3 days of moving in (check)","Collect the residence permit","Register at the university and pay the student union fee"],
+src:[["Austrian Embassy Baku: study","https://www.bmeia.gv.at/en/austrian-embassy-baku/travels-to-austria/study-in-austria"],["Apostille and legalisation","https://www.bmeia.gv.at/en/austrian-embassy-baku/service-for-citizens/legalisation"]]},
+Germany:{deadline:"Have your admission by spring 2029; embassy waiting times can be long (check).",
+rows:[["What you apply for","A national student visa, then a residence permit in Germany (check)."],["Where","German Embassy in Baku (check)."],["Money","About €11,904 in a blocked account (check)."],["Status","The official German pages could not be opened, so nothing here is verified yet."]],
+docs:["Passport","Admission letter","Blocked account proof","Health insurance","Apostilled and translated diploma"],
+warn:"Verify everything on the embassy site before relying on it.",
+arrive:["Register your address within 14 days (check)","Apply for the residence permit","Open a bank account and confirm health insurance"],
+src:[["German Embassy Baku","https://baku.diplo.de/"]]}};
+const STEPS=[
+["Documents",["Get a transcript with hours and ECTS","Get course descriptions","Check your passport validity","Get the diploma apostilled","Save copies online"]],
+["Applying",["Take the language test","Check each university's requirements","Look for scholarships","Apply to at least 3 universities","Apply for a dorm"]],
+["Visa",["Prepare proof of funds","Book the embassy appointment","Get a criminal record extract","Buy insurance","File the application"]],
+["Packing",["Flight ticket","Original documents in hand luggage","Prescription medicine with a doctor's note","Some cash in euros","Address of your first night"]],
+["First two weeks",["Register your address","Get a SIM card","Open a bank account","Collect the residence card","Get a student transport pass"]]];
+const store={get(){try{return JSON.parse(localStorage.getItem("moveChecks"))||{}}catch{return {}}},set(v){try{localStorage.setItem("moveChecks",JSON.stringify(v))}catch{}}};
+let done=store.get();
+function move(c){
+if(!MOVE[c])c="Czechia";const m=MOVE[c];
+app.innerHTML=`<h1>Visa and arrival</h1><p class="muted">For applicants from Azerbaijan starting in autumn 2029. Rules change, so recheck them in 2029.</p>
+<div class="chips" role="group" aria-label="Country">${Object.keys(MOVE).map(k=>`<button type="button" data-m="${k}" aria-pressed="${k===c}">${k}</button>`).join("")}</div>
+<div class="box"><h3>${m.deadline}</h3><p class="muted">${m.warn}</p></div>
+<h2>The visa</h2><div class="box"><table>${m.rows.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join("")}</table></div>
+<h2>After you arrive</h2><div class="cols"><div class="box"><h3>Documents to bring</h3>${li(m.docs)}</div><div class="box"><h3>First steps there</h3>${li(m.arrive)}</div></div>
+<h2>After graduating</h2><div class="box"><p>${STAY[c].after}. ${STAY[c].pr}</p></div>
+<p class="muted" style="margin-top:14px">Official pages: ${m.src.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(", ")}. Items marked "check" are not confirmed.</p>`;
+app.querySelectorAll("[data-m]").forEach(b=>b.addEventListener("click",()=>{location.hash="move-"+b.dataset.m}));
+}
+function checklist(){
+const all=STEPS.flatMap(s=>s[1]),n=()=>all.filter(t=>done[t]).length;
+app.innerHTML=`<h1>Moving checklist</h1><p class="muted"><span id="count">${n()}</span> of ${all.length} done. Ticks are saved in this browser.</p><progress max="${all.length}" value="${n()}" aria-label="Progress"></progress>
+${STEPS.map(s=>`<h2>${s[0]}</h2><div class="box ticks">${s[1].map(t=>`<label><input type="checkbox" value="${t}" ${done[t]?"checked":""}><span>${t}</span></label>`).join("")}</div>`).join("")}`;
+app.querySelectorAll("input").forEach(i=>i.addEventListener("change",()=>{done[i.value]=i.checked;store.set(done);document.getElementById("count").textContent=n();app.querySelector("progress").value=n()}));
+}
+function route(){const h=location.hash.slice(1),u=U.find(x=>x.id===h);
+if(h.startsWith("move"))move(h.split("-")[1]);else if(h==="checklist")checklist();else if(u)profile(u);else home();
+const tab=h.startsWith("move")?"#move":h==="checklist"?"#checklist":"#home";
+document.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")===tab?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+window.scrollTo(0,0)}
+addEventListener("hashchange",route);route();
+</script>
+</body>
+</html>
